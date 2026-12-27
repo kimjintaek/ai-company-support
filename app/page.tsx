@@ -1,3 +1,5 @@
+import FounderEntry from "@/app/components/FounderEntry";
+
 export default function Home() {
   return (
     <main className="min-h-screen bg-white">
@@ -8,24 +10,24 @@ export default function Home() {
 
         <h1 className="max-w-4xl text-4xl font-bold tracking-tight text-gray-900 sm:text-6xl">
           내 회사 지원사업
-          <span className="mt-4 block text-blue-600 sm:mt-6">AI 1차 분석 + 전문가 검토</span>
+          <span className="mt-4 block text-blue-600 sm:mt-6">정책자금 정보 + 필요 시 전문가 상담</span>
         </h1>
 
         <p className="mt-6 max-w-2xl text-lg leading-8 text-gray-600">
-          먼저 기업정보와 문의를 무료로 등록하세요. 유료 이용권 결제 후 제출자료를 바탕으로
+          정책자금과 기업지원사업에 관한 기본 정보와 검토 방향을 확인하고,
           <br />
-          전문가가 직접 검토한 진단결과를 확인하세요.
+          기업정보와 궁금한 사항을 무료로 등록하세요.
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm font-medium text-gray-700">
           <span className="rounded-full bg-gray-100 px-4 py-2">
-            성공보수 없음
+            기본 이용 무료
           </span>
           <span className="rounded-full bg-gray-100 px-4 py-2">
-            승인 안 나도 추가 비용 0원
+            정책자금 검토 방향
           </span>
           <span className="rounded-full bg-gray-100 px-4 py-2">
-            전문가 검토
+            필요 시 전문가 상담
           </span>
         </div>
 
@@ -44,8 +46,9 @@ export default function Home() {
           </a>
         </div>
 
+        <FounderEntry className="mt-4 inline-flex rounded-xl bg-blue-50 px-6 py-3 font-semibold text-blue-800 hover:bg-blue-100" />
         <p className="mt-4 text-sm text-gray-500">
-          무료 정보 등록·문의 → 필요 시 유료 이용권 결제 → 자료 제출·전문가 검토
+          무료 정보 확인 → 기업정보 등록·문의 → 필요한 경우 전문 상담 별도 협의
         </p>
 
         <footer className="mt-16 w-full text-center">

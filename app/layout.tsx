@@ -16,10 +16,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "다온지원센터 | AI 정책자금·기업지원사업 진단 및 매칭",
-  description: "다온지원센터는 AI 분석과 전문가 검토로 기업별 정책자금·지원사업을 진단하고 매칭합니다. 49,000원으로 1년간 이용할 수 있습니다.",
+  description: "다온지원센터의 정책자금·기업지원사업 기본 정보와 기업정보 등록 및 문의는 무료입니다. 필요한 전문 컨설팅은 별도로 안내합니다.",
   openGraph: {
     title: "다온지원센터 | AI 정책자금·기업지원사업 진단 및 매칭",
-    description: "다온지원센터는 AI 분석과 전문가 검토로 기업별 정책자금·지원사업을 진단하고 매칭합니다. 49,000원으로 1년간 이용할 수 있습니다.",
+    description: "다온지원센터의 정책자금·기업지원사업 기본 정보와 기업정보 등록 및 문의는 무료입니다. 필요한 전문 컨설팅은 별도로 안내합니다.",
     url: "https://ai-company-support.vercel.app",
     siteName: "다온지원센터",
     locale: "ko_KR",

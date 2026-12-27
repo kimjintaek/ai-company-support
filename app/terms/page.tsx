@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
+import { SERVICE_TERMS_VERSION } from "@/lib/service-terms";
 const sections = [
 ["제1조 목적","이 약관은 주식회사 다온지원센터(이하 “회사”)가 운영하는 기업지원사업 AI 진단 플랫폼(이하 “서비스”)의 이용과 관련하여 회사와 이용자 사이의 권리·의무 및 책임사항을 정합니다."],
 ["제2조 서비스 내용","회사는 이용자가 제공한 기업 기본정보와 제출자료를 바탕으로 정책자금 및 기업지원사업의 진단·매칭, 진단보고서 작성, 사업계획서 초안 작성 및 전문가 검토 서비스를 제공합니다. 제공 범위는 서비스 화면 또는 별도 안내에서 정한 내용에 따릅니다."],
 ["제3조 회원정보 및 제출자료","이용자는 정확하고 최신의 정보를 제공해야 합니다. 이용자는 자신이 적법하게 제출할 권한이 있는 자료만 제출해야 하며, 제출자료에 제3자의 개인정보가 포함된 경우 필요한 권한과 법적 근거를 확보해야 합니다. 회사는 서비스 제공에 필요한 범위에서 제출자료를 검토합니다."],
-["제4조 이용요금 및 이용기간","기본 유료 상품의 이용료는 49,000원이며, 결제 전에 표시되는 최종 결제금액과 조건을 확인해야 합니다. 이용기간은 결제 확인일부터 1년입니다. 회사는 이용기간 동안 기업 상황에 맞는 지원사업 진단 및 매칭을 제공하며, 매칭된 사업에 선정되지 않은 경우에도 이용기간 안에서 추가 매칭을 제공할 수 있습니다."],
+["제4조 이용요금 및 이용기간","기업지원사업 기본 정보 확인, 기업정보 등록 및 문의는 무료이며 연간 이용료를 받지 않습니다. 전문 상담·기업별 심층 진단·보고서 작성 등 별도 업무는 진행 범위와 비용을 사전에 안내하고 이용자가 동의한 경우에만 계약에 따라 진행합니다. 전환 전에 결제한 고객의 이용기간, 약정된 제공 범위, 추가 매칭 및 관련 권리는 종전 계약 조건에 따라 유지됩니다."],
 ["제5조 선정 및 결과 비보장","회사는 지원사업 정보 탐색, 적합성 진단, 자료 검토 및 매칭을 지원하지만, 정책자금 대출·보조금·지원사업의 신청 승인, 선정, 대출 실행 또는 특정 금액의 확보를 보장하지 않습니다. 최종 선정과 실행 여부는 해당 기관의 기준·심사 및 이용자의 상황에 따라 결정됩니다."],
-["제6조 별도 수수료","회사는 안내된 이용료 외에 지원사업 선정 또는 대출 실행을 이유로 성공보수를 청구하지 않습니다. 별도 유료 서비스가 있는 경우 이용자의 사전 동의와 별도 안내 없이 비용을 청구하지 않습니다."],
+["제6조 별도 수수료","무료 기본 서비스 및 종전 계약에서 약정한 업무에 대해 별도의 비용을 임의로 청구하지 않습니다. 기존 계약의 성공보수 및 수수료 관련 약정은 유지합니다. 별도 전문 서비스는 업무 범위와 비용을 사전에 명시하고 이용자가 동의한 경우에만 청구합니다."],
 ["제7조 이용자의 의무","이용자는 관련 법령과 이 약관을 준수하고, 허위자료 제출, 타인 계정 사용, 시스템 방해, 권리 침해 또는 불법적인 목적으로 서비스를 이용해서는 안 됩니다."],
 ["제8조 서비스 제공 및 변경","회사는 안정적 운영을 위해 필요한 경우 기능이나 제공 방식을 변경할 수 있습니다. 이용에 중대한 영향을 주는 변경은 서비스 화면 또는 이용자가 제공한 연락처 등을 통해 안내합니다. 일시적인 점검이나 장애가 발생하면 복구를 위해 합리적인 노력을 합니다."],
 ["제9조 개인정보 보호","회사는 개인정보 보호 관련 법령에 따라 이용자의 개인정보와 제출자료를 처리합니다. 구체적인 수집 항목, 이용 목적, 보유기간 및 선택 동의 사항은 별도의 개인정보 처리 및 동의 안내에서 확인할 수 있습니다."],
@@ -16,7 +17,7 @@ const sections = [
 ];
 export default function TermsPage() {
  return <main className="min-h-screen bg-gray-50 px-6 py-12"><article className="mx-auto max-w-3xl rounded-2xl bg-white p-6 shadow-sm sm:p-10">
- <p className="text-sm font-semibold text-blue-600">기업지원사업 AI 진단</p><h1 className="mt-2 text-3xl font-bold text-gray-900">서비스 이용약관</h1><p className="mt-3 text-sm leading-6 text-gray-500">운영자: 주식회사 다온지원센터 · 적용 버전: 2026-10-26-v1</p>
+ <p className="text-sm font-semibold text-blue-600">기업지원사업 AI 진단</p><h1 className="mt-2 text-3xl font-bold text-gray-900">서비스 이용약관</h1><p className="mt-3 text-sm leading-6 text-gray-500">운영자: 주식회사 다온지원센터 · 적용 버전: {SERVICE_TERMS_VERSION}</p>
  <div className="mt-8 space-y-7">{sections.map(([heading,body])=><section key={heading}><h2 className="text-lg font-semibold text-gray-900">{heading}</h2><p className="mt-2 whitespace-pre-line leading-7 text-gray-700">{body}</p></section>)}</div>
  <div className="mt-10 rounded-xl bg-gray-50 p-4 text-sm leading-6 text-gray-600">개인정보 수집·이용 및 선택 동의 내용은 <Link className="font-semibold text-blue-700 underline" href="/privacy">개인정보 처리 및 동의 안내</Link>에서 확인할 수 있습니다.</div>
  <Link href="/diagnosis" className="mt-6 inline-flex rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700">진단 신청으로 돌아가기</Link>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import FounderEntry from "@/app/components/FounderEntry";
 
 export default function DocumentsPage() {
   const router = useRouter();
@@ -10,10 +11,7 @@ export default function DocumentsPage() {
   const [uploading, setUploading] = useState(false);
   const [memberId, setMemberId] = useState("");
   const [licenseStatus, setLicenseStatus] = useState("");
-  const [showPaymentDetails, setShowPaymentDetails] = useState(false);
-  const [depositorName, setDepositorName] = useState("");
   const [paymentRequestStatus, setPaymentRequestStatus] = useState("");
-  const [requestingPayment, setRequestingPayment] = useState(false);
   const [businessRegistrationFile, setBusinessRegistrationFile] = useState<File | null>(null);
   const [financialFile, setFinancialFile] = useState<File | null>(null);
   const [insuranceFile, setInsuranceFile] = useState<File | null>(null);
@@ -62,14 +60,13 @@ export default function DocumentsPage() {
       setMemberId(member.id);
       const { data: paymentRequest, error: paymentRequestError } = await supabase
         .from("payment_requests")
-        .select("status, depositor_name")
+        .select("status")
         .eq("member_id", member.id)
         .maybeSingle();
       if (paymentRequestError) {
         setMessage("입금 확인 요청 조회 오류: " + paymentRequestError.message);
       } else if (paymentRequest) {
         setPaymentRequestStatus(paymentRequest.status);
-        setDepositorName(paymentRequest.depositor_name);
       }
 
       const { data: latestDiagnosis, error: diagnosisError } = await supabase
@@ -114,29 +111,6 @@ export default function DocumentsPage() {
     loadMember();
   }, [router]);
 
-  const handlePaymentRequest = async () => {
-    const name = depositorName.trim();
-    if (!memberId || name.length < 2 || name.length > 80) {
-      setMessage("실제 입금자명을 2~80자로 입력해주세요.");
-      return;
-    }
-    if (paymentRequestStatus) return;
-    setRequestingPayment(true);
-    setMessage("");
-    const { error } = await supabase.from("payment_requests").insert({
-      member_id: memberId,
-      depositor_name: name,
-      status: "입금확인요청",
-    });
-    setRequestingPayment(false);
-    if (error) {
-      setMessage("입금 확인 요청에 실패했습니다. " + error.message);
-      return;
-    }
-    setPaymentRequestStatus("입금확인요청");
-    setMessage("입금 확인 요청이 접수되었습니다. 실제 입금 확인 후 이용권이 활성화됩니다.");
-  };
-
   const handleUpload = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -146,7 +120,7 @@ export default function DocumentsPage() {
     }
 
     if (licenseStatus !== "활성") {
-      setMessage("유료 진단 이용권이 활성화된 후 자료를 제출할 수 있습니다.");
+      setMessage("기존에 약정된 진단자료 제출 권한이 확인된 경우에만 자료를 제출할 수 있습니다.");
       return;
     }
 
@@ -312,97 +286,36 @@ export default function DocumentsPage() {
           </h1>
           <p className="mt-3 text-gray-600">
             {licenseStatus === "활성"
-              ? "이용권 활성화 후 사업자등록증, 재무제표, 4대보험 관련 자료를 제출해주세요."
-              : "기업정보 등록이 완료되었습니다. 운전자금 AI 진단 및 전문가 검토는 선택형 유료 서비스입니다."}
+              ? "기존 이용권으로 약정된 사업자등록증, 재무제표, 4대보험 자료를 제출하실 수 있습니다."
+              : licenseStatus === "대기"
+                ? "기업정보 등록이 완료되었습니다. 기본 정보 및 문의에 별도 연간 이용료는 없습니다."
+                : "회원정보 및 서비스 권한 확인이 필요합니다."}
           </p>
         </div>
 
         <div className="mb-6 rounded-2xl bg-white p-6 shadow-sm">
-          <p className="text-sm text-gray-500">이용권 상태</p>
-          <p className={"mt-1 text-lg font-bold " + (licenseStatus === "활성" ? "text-green-600" : "text-orange-600")}>
-            {licenseStatus === "활성" ? "이용권 활성" : "무료 등록 · 유료 진단 미이용"}
+          <p className="text-sm text-gray-500">서비스 이용 상태</p>
+          <p className={"mt-1 text-lg font-bold " + (licenseStatus === "활성" ? "text-green-600" : "text-gray-600")}>
+            {licenseStatus === "활성" ? "기존 이용권 활성" : licenseStatus === "대기" ? "무료 등록 회원" : "상태 확인 필요"}
           </p>
         </div>
 
-        {licenseStatus !== "활성" ? (
+        {!licenseStatus ? (
+          <div role="alert" className="rounded-xl bg-white p-6 text-gray-700">회원정보 또는 기존 이용권 상태를 확인하지 못했습니다. 다시 로그인해 주세요.</div>
+        ) : licenseStatus !== "활성" ? (
           <div className="rounded-2xl bg-white p-8 shadow-sm">
-            <h2 className="text-xl font-bold text-gray-900">
-              기업정보가 등록되었습니다.
-            </h2>
+            <h2 className="text-xl font-bold text-gray-900">기업정보가 등록되었습니다.</h2>
             <p className="mt-3 leading-7 text-gray-600">
-              운전자금 지원사업의 기업별 요건·신청 시기·우대조건 검토와 AI 진단보고서 및 전문가 검토가 필요한 경우 이용권을 선택해 주세요. 이용권 활성화 후 진단자료를 제출할 수 있습니다. 인증 취득·시설자금·R&D 등 전문 컨설팅은 별도 서비스입니다.
+              기본 정보 확인과 문의는 무료입니다. 기업별 심층 진단, 전문가 보고서 및 맞춤형 컨설팅은 필요할 때 진행 범위와 비용을 별도로 협의합니다.
             </p>
-            <button
-              type="button"
-              onClick={() => setShowPaymentDetails((visible) => !visible)}
-              aria-expanded={showPaymentDetails}
-              className="mt-6 w-full rounded-xl bg-blue-600 px-5 py-4 font-semibold text-white hover:bg-blue-700"
-            >
-              {showPaymentDetails ? "유료 AI 진단 이용 안내 닫기" : "유료 AI 진단 이용 안내"}
-            </button>
-            {showPaymentDetails && (
-            <div className="mt-6 rounded-xl border border-blue-200 bg-blue-50 p-5">
-              <p className="text-sm font-semibold text-blue-800">이용권 결제 안내</p>
-              <div className="mt-3 flex items-center justify-between gap-4">
-                <span className="text-gray-600">이용기간</span>
-                <span className="font-semibold text-gray-900">12개월</span>
-              </div>
-              <div className="mt-3 space-y-2 rounded-lg border border-blue-100 bg-white p-4">
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-gray-600">공급가액</span>
-                  <span className="font-medium text-gray-900">49,000원</span>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-gray-600">부가가치세 (10%)</span>
-                  <span className="font-medium text-gray-900">4,900원</span>
-                </div>
-                <div className="flex items-center justify-between gap-4 border-t border-gray-200 pt-3">
-                  <span className="font-semibold text-gray-800">총 입금 금액</span>
-                  <span className="text-xl font-bold text-gray-900">53,900원</span>
-                </div>
-                <p className="text-xs text-gray-500">부가가치세 포함 금액입니다.</p>
-              </div>
-              <div className="mt-4 border-t border-blue-200 pt-4">
-                <p className="text-sm text-gray-600">은행</p>
-                <p className="font-semibold text-gray-900">신한은행</p>
-                <p className="mt-3 text-sm text-gray-600">계좌번호</p>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-lg font-bold tracking-wide text-gray-900">100-037-330541</p>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      try {
-                        await navigator.clipboard.writeText("100-037-330541");
-                        setMessage("계좌번호를 복사했습니다.");
-                      } catch {
-                        setMessage("계좌번호를 직접 복사해 주세요: 100-037-330541");
-                      }
-                    }}
-                    className="rounded-lg border border-blue-300 bg-white px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100"
-                  >
-                    계좌번호 복사
-                  </button>
-                </div>
-                <p className="mt-3 text-sm text-gray-600">예금주</p>
-                <p className="font-semibold text-gray-900">(주)다온지원센터</p>
-              </div>
-              <p className="mt-4 text-sm leading-6 text-gray-700">
-                입금 후 관리자 확인이 완료되면 이용권이 활성화됩니다. 입금자명은 실제 송금자명과 동일하게 입력해 주세요.
+            {paymentRequestStatus === "입금확인요청" && (
+              <p role="status" className="mt-4 rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-800">
+                기존 입금 확인 요청이 접수되어 있습니다. 추가로 입금하지 마시고 상담 채널을 통해 기존 요청 상태를 확인해 주세요.
               </p>
-              <div className="mt-5 border-t border-blue-200 pt-5">
-                <label htmlFor="depositor-name" className="mb-2 block text-sm font-semibold text-gray-800">실제 입금자명</label>
-                <input id="depositor-name" type="text" maxLength={80} value={depositorName} onChange={(e) => setDepositorName(e.target.value)} disabled={Boolean(paymentRequestStatus)} placeholder="통장에 표시되는 입금자명" className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 disabled:bg-gray-100" />
-                {paymentRequestStatus ? (
-                  <p className="mt-3 rounded-lg bg-white p-3 text-sm font-semibold text-blue-800">입금 확인 요청 접수됨 · 관리자 확인 대기</p>
-                ) : (
-                  <button type="button" onClick={handlePaymentRequest} disabled={requestingPayment || !memberId} className="mt-3 w-full rounded-xl bg-blue-700 px-5 py-4 font-semibold text-white disabled:opacity-50">
-                    {requestingPayment ? "요청 접수 중..." : "입금완료 · 관리자 확인 요청"}
-                  </button>
-                )}
-                <p className="mt-2 text-xs text-gray-600">실제 계좌이체를 마친 후 눌러주세요. 버튼만 눌러서는 이용권이 활성화되지 않습니다.</p>
-              </div>
-            </div>
             )}
+            <a href="/policy-fund" className="mt-6 block rounded-xl border border-blue-600 px-5 py-4 text-center font-semibold text-blue-700 hover:bg-blue-50">정책자금 기본 정보 확인</a>
+            <FounderEntry className="mt-3 block rounded-xl bg-blue-50 px-5 py-4 text-center font-semibold text-blue-800 hover:bg-blue-100" />
+            <a href="https://pf.kakao.com/_QxnGmX/chat" target="_blank" rel="noopener noreferrer" className="mt-3 block rounded-xl bg-[#FEE500] px-5 py-4 text-center font-semibold text-gray-900 hover:bg-yellow-300">필요한 경우 카카오톡 상담하기</a>
           </div>
         ) : (
           <>
